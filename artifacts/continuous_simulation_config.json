@@ -1,0 +1,35 @@
+{
+    "simulation_id": "SIM-CONT-001",
+    "frequency": "HOURLY",
+    "scenarios": [
+        {
+            "name": "RANDOM_INVARIANT_FAILURE",
+            "probability": 0.05,
+            "target_layer": "ANY"
+        },
+        {
+            "name": "LATENCY_SPIKE",
+            "probability": 0.10,
+            "target_layer": "VALIDATION"
+        },
+        {
+            "name": "MOCK_ROLLBACK_TEST",
+            "probability": 0.01,
+            "target_layer": "FOUNDATION"
+        }
+    ],
+    "blast_radius_config": {
+        "recompute_on_fail": true,
+        "max_propagation_depth": 5
+    },
+    "health_score_impact": {
+        "minor_violation": -0.01,
+        "major_violation": -0.05,
+        "critical_violation": -0.10,
+        "recovery_rate_per_hour": 0.01
+    },
+    "logging": {
+        "destination": "artifacts/simulation_history.log",
+        "level": "VERBOSE"
+    }
+}

@@ -1,0 +1,654 @@
+{
+    "acyclic": true,
+    "cycle_detected": null,
+    "total_invariants": 35,
+    "adjacency_list": {
+        "INV-F01": {
+            "dependencies": [],
+            "dependents": [
+                "INV-V01",
+                "INV-V02",
+                "INV-V03",
+                "INV-V04",
+                "INV-V05",
+                "INV-G04",
+                "INV-E01",
+                "INV-E04",
+                "INV-O04"
+            ]
+        },
+        "INV-F02": {
+            "dependencies": [],
+            "dependents": [
+                "INV-F05",
+                "INV-V05",
+                "INV-V06",
+                "INV-G01",
+                "INV-G03",
+                "INV-G05",
+                "INV-D01",
+                "INV-D02",
+                "INV-D04",
+                "INV-O03"
+            ]
+        },
+        "INV-F03": {
+            "dependencies": [],
+            "dependents": [
+                "INV-V01",
+                "INV-V03",
+                "INV-G02",
+                "INV-D03",
+                "INV-E05",
+                "INV-I02",
+                "INV-O02"
+            ]
+        },
+        "INV-F04": {
+            "dependencies": [],
+            "dependents": [
+                "INV-V01"
+            ]
+        },
+        "INV-F05": {
+            "dependencies": [
+                "INV-F02"
+            ],
+            "dependents": [
+                "INV-G03"
+            ]
+        },
+        "INV-V01": {
+            "dependencies": [
+                "INV-F01",
+                "INV-F03",
+                "INV-F04"
+            ],
+            "dependents": [
+                "INV-G01",
+                "INV-E03"
+            ]
+        },
+        "INV-V02": {
+            "dependencies": [
+                "INV-F01"
+            ],
+            "dependents": [
+                "INV-G04",
+                "INV-D02"
+            ]
+        },
+        "INV-V03": {
+            "dependencies": [
+                "INV-F01",
+                "INV-F03"
+            ],
+            "dependents": [
+                "INV-G02",
+                "INV-E03"
+            ]
+        },
+        "INV-V04": {
+            "dependencies": [
+                "INV-F01"
+            ],
+            "dependents": [
+                "INV-G05",
+                "INV-D05"
+            ]
+        },
+        "INV-V05": {
+            "dependencies": [
+                "INV-F01",
+                "INV-F02"
+            ],
+            "dependents": [
+                "INV-E02"
+            ]
+        },
+        "INV-V06": {
+            "dependencies": [
+                "INV-F02"
+            ],
+            "dependents": []
+        },
+        "INV-G01": {
+            "dependencies": [
+                "INV-F02",
+                "INV-V01"
+            ],
+            "dependents": [
+                "INV-I01"
+            ]
+        },
+        "INV-G02": {
+            "dependencies": [
+                "INV-F03",
+                "INV-V03"
+            ],
+            "dependents": [
+                "INV-D01",
+                "INV-D03",
+                "INV-I02"
+            ]
+        },
+        "INV-G03": {
+            "dependencies": [
+                "INV-F02",
+                "INV-F05"
+            ],
+            "dependents": [
+                "INV-I03"
+            ]
+        },
+        "INV-G04": {
+            "dependencies": [
+                "INV-F01",
+                "INV-V02"
+            ],
+            "dependents": [
+                "INV-I04"
+            ]
+        },
+        "INV-G05": {
+            "dependencies": [
+                "INV-F02",
+                "INV-V04"
+            ],
+            "dependents": [
+                "INV-D05",
+                "INV-I05"
+            ]
+        },
+        "INV-D01": {
+            "dependencies": [
+                "INV-F02",
+                "INV-G02"
+            ],
+            "dependents": []
+        },
+        "INV-D02": {
+            "dependencies": [
+                "INV-F02",
+                "INV-V02"
+            ],
+            "dependents": []
+        },
+        "INV-D03": {
+            "dependencies": [
+                "INV-F03",
+                "INV-G02"
+            ],
+            "dependents": []
+        },
+        "INV-D04": {
+            "dependencies": [
+                "INV-F02"
+            ],
+            "dependents": []
+        },
+        "INV-D05": {
+            "dependencies": [
+                "INV-V04",
+                "INV-G05"
+            ],
+            "dependents": []
+        },
+        "INV-E01": {
+            "dependencies": [
+                "INV-F01"
+            ],
+            "dependents": []
+        },
+        "INV-E02": {
+            "dependencies": [
+                "INV-V05"
+            ],
+            "dependents": []
+        },
+        "INV-E03": {
+            "dependencies": [
+                "INV-V01",
+                "INV-V03"
+            ],
+            "dependents": []
+        },
+        "INV-E04": {
+            "dependencies": [
+                "INV-F01"
+            ],
+            "dependents": []
+        },
+        "INV-E05": {
+            "dependencies": [
+                "INV-F03"
+            ],
+            "dependents": []
+        },
+        "INV-I01": {
+            "dependencies": [
+                "INV-G01"
+            ],
+            "dependents": []
+        },
+        "INV-I02": {
+            "dependencies": [
+                "INV-G02",
+                "INV-F03"
+            ],
+            "dependents": []
+        },
+        "INV-I03": {
+            "dependencies": [
+                "INV-G03"
+            ],
+            "dependents": []
+        },
+        "INV-I04": {
+            "dependencies": [
+                "INV-G04"
+            ],
+            "dependents": []
+        },
+        "INV-I05": {
+            "dependencies": [
+                "INV-G05"
+            ],
+            "dependents": [
+                "INV-O01"
+            ]
+        },
+        "INV-O01": {
+            "dependencies": [
+                "INV-I05"
+            ],
+            "dependents": []
+        },
+        "INV-O02": {
+            "dependencies": [
+                "INV-F03"
+            ],
+            "dependents": []
+        },
+        "INV-O03": {
+            "dependencies": [
+                "INV-F02"
+            ],
+            "dependents": []
+        },
+        "INV-O04": {
+            "dependencies": [
+                "INV-F01"
+            ],
+            "dependents": []
+        }
+    },
+    "blast_radius": {
+        "INV-F01": {
+            "direct": 9,
+            "total_downstream": 22,
+            "affected_ids": [
+                "INV-V01",
+                "INV-V02",
+                "INV-V03",
+                "INV-V04",
+                "INV-V05",
+                "INV-G01",
+                "INV-G02",
+                "INV-G03",
+                "INV-G04",
+                "INV-G05",
+                "INV-D01",
+                "INV-D02",
+                "INV-D03",
+                "INV-D05",
+                "INV-E01",
+                "INV-E02",
+                "INV-E03",
+                "INV-E04",
+                "INV-I01",
+                "INV-I02",
+                "INV-I04",
+                "INV-O04"
+            ],
+            "severity": "CRITICAL"
+        },
+        "INV-F02": {
+            "direct": 10,
+            "total_downstream": 25,
+            "affected_ids": [
+                "INV-F05",
+                "INV-V05",
+                "INV-V06",
+                "INV-G01",
+                "INV-G03",
+                "INV-G05",
+                "INV-D01",
+                "INV-D02",
+                "INV-D04",
+                "INV-D05",
+                "INV-E02",
+                "INV-I01",
+                "INV-I03",
+                "INV-I05",
+                "INV-O01",
+                "INV-O03"
+            ],
+            "severity": "CRITICAL"
+        },
+        "INV-F03": {
+            "direct": 7,
+            "total_downstream": 18,
+            "affected_ids": [
+                "INV-V01",
+                "INV-V03",
+                "INV-G01",
+                "INV-G02",
+                "INV-D01",
+                "INV-D03",
+                "INV-E03",
+                "INV-E05",
+                "INV-I01",
+                "INV-I02",
+                "INV-O02"
+            ],
+            "severity": "CRITICAL"
+        },
+        "INV-F04": {
+            "direct": 1,
+            "total_downstream": 6,
+            "affected_ids": [
+                "INV-V01",
+                "INV-G01",
+                "INV-E03",
+                "INV-I01"
+            ],
+            "severity": "HIGH"
+        },
+        "INV-F05": {
+            "direct": 1,
+            "total_downstream": 2,
+            "affected_ids": [
+                "INV-G03",
+                "INV-I03"
+            ],
+            "severity": "MEDIUM"
+        },
+        "INV-V01": {
+            "direct": 2,
+            "total_downstream": 3,
+            "affected_ids": [
+                "INV-G01",
+                "INV-E03",
+                "INV-I01"
+            ],
+            "severity": "HIGH"
+        },
+        "INV-V02": {
+            "direct": 2,
+            "total_downstream": 3,
+            "affected_ids": [
+                "INV-G04",
+                "INV-D02",
+                "INV-I04"
+            ],
+            "severity": "MEDIUM"
+        },
+        "INV-V03": {
+            "direct": 2,
+            "total_downstream": 5,
+            "affected_ids": [
+                "INV-G02",
+                "INV-E03",
+                "INV-D01",
+                "INV-D03",
+                "INV-I02"
+            ],
+            "severity": "HIGH"
+        },
+        "INV-V04": {
+            "direct": 2,
+            "total_downstream": 4,
+            "affected_ids": [
+                "INV-G05",
+                "INV-D05",
+                "INV-I05",
+                "INV-O01"
+            ],
+            "severity": "MEDIUM"
+        },
+        "INV-V05": {
+            "direct": 1,
+            "total_downstream": 1,
+            "affected_ids": [
+                "INV-E02"
+            ],
+            "severity": "LOW"
+        },
+        "INV-V06": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-G01": {
+            "direct": 1,
+            "total_downstream": 1,
+            "affected_ids": [
+                "INV-I01"
+            ],
+            "severity": "LOW"
+        },
+        "INV-G02": {
+            "direct": 3,
+            "total_downstream": 3,
+            "affected_ids": [
+                "INV-D01",
+                "INV-D03",
+                "INV-I02"
+            ],
+            "severity": "MEDIUM"
+        },
+        "INV-G03": {
+            "direct": 1,
+            "total_downstream": 1,
+            "affected_ids": [
+                "INV-I03"
+            ],
+            "severity": "LOW"
+        },
+        "INV-G04": {
+            "direct": 1,
+            "total_downstream": 1,
+            "affected_ids": [
+                "INV-I04"
+            ],
+            "severity": "LOW"
+        },
+        "INV-G05": {
+            "direct": 2,
+            "total_downstream": 3,
+            "affected_ids": [
+                "INV-D05",
+                "INV-I05",
+                "INV-O01"
+            ],
+            "severity": "MEDIUM"
+        },
+        "INV-D01": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-D02": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-D03": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-D04": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-D05": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-E01": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-E02": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-E03": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-E04": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-E05": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-I01": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-I02": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-I03": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-I04": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-I05": {
+            "direct": 1,
+            "total_downstream": 1,
+            "affected_ids": [
+                "INV-O01"
+            ],
+            "severity": "LOW"
+        },
+        "INV-O01": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-O02": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-O03": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        },
+        "INV-O04": {
+            "direct": 0,
+            "total_downstream": 0,
+            "affected_ids": [],
+            "severity": "ISOLATED"
+        }
+    },
+    "topological_order": [
+        [
+            "INV-F01",
+            "INV-F02",
+            "INV-F03",
+            "INV-F04"
+        ],
+        [
+            "INV-F05",
+            "INV-V01",
+            "INV-V02",
+            "INV-V03",
+            "INV-V04",
+            "INV-V05",
+            "INV-V06",
+            "INV-E01",
+            "INV-E04",
+            "INV-E05",
+            "INV-O02",
+            "INV-O03",
+            "INV-O04"
+        ],
+        [
+            "INV-G01",
+            "INV-G02",
+            "INV-G03",
+            "INV-G04",
+            "INV-G05",
+            "INV-E02",
+            "INV-E03"
+        ],
+        [
+            "INV-D01",
+            "INV-D02",
+            "INV-D03",
+            "INV-D04",
+            "INV-D05",
+            "INV-I01",
+            "INV-I02",
+            "INV-I03",
+            "INV-I04",
+            "INV-I05"
+        ],
+        [
+            "INV-O01"
+        ]
+    ],
+    "critical_path_nodes": [
+        "INV-F01",
+        "INV-F02",
+        "INV-F03"
+    ],
+    "verification": {
+        "algorithm": "Kahns_topological_sort",
+        "nodes_processed": 35,
+        "edges_processed": 52,
+        "cycles_found": 0,
+        "result": "DAG_VERIFIED"
+    }
+}

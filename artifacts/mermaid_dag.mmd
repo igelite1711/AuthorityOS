@@ -1,0 +1,122 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#1a1a2e', 'primaryTextColor': '#eee', 'primaryBorderColor': '#16213e', 'lineColor': '#e94560', 'secondaryColor': '#0f3460', 'tertiaryColor': '#533483'}}}%%
+flowchart TD
+    subgraph Foundation["🔧 Foundation Layer"]
+        F01["INV-F01<br/>Types"]
+        F02["INV-F02<br/>ImmutableLog"]
+        F03["INV-F03<br/>Identity"]
+        F04["INV-F04<br/>TimeSource"]
+        F05["INV-F05<br/>AuditStore"]
+    end
+
+    subgraph Validation["✅ Validation Layer"]
+        V01["INV-V01<br/>DecisionSubmission"]
+        V02["INV-V02<br/>AIAttribution"]
+        V03["INV-V03<br/>HumanReview"]
+        V04["INV-V04<br/>ComplianceContext"]
+        V05["INV-V05<br/>Idempotency"]
+        V06["INV-V06<br/>RejectionRecords"]
+    end
+
+    subgraph Guarantees["🛡️ Guarantees Layer"]
+        G01["INV-G01<br/>Traceability"]
+        G02["INV-G02<br/>Accountability"]
+        G03["INV-G03<br/>AuditReadiness"]
+        G04["INV-G04<br/>ModelAgnosticism"]
+        G05["INV-G05<br/>TemporalIntegrity"]
+    end
+
+    subgraph Detection["🚨 Detection Layer"]
+        D01["INV-D01<br/>NoUnattributed"]
+        D02["INV-D02<br/>NoSilentAI"]
+        D03["INV-D03<br/>NoIllegitimate"]
+        D04["INV-D04<br/>NoRetroactive"]
+        D05["INV-D05<br/>NoComplianceDrift"]
+    end
+
+    subgraph Edge["⚡ Edge Cases Layer"]
+        E01["INV-E01<br/>AtomicID"]
+        E02["INV-E02<br/>IdempotentSubmit"]
+        E03["INV-E03<br/>ReviewTiers"]
+        E04["INV-E04<br/>AutomationBounds"]
+        E05["INV-E05<br/>IdentityFallback"]
+    end
+
+    subgraph Evolution["🏛️ Constitutional Layer"]
+        I01["INV-I01<br/>LegitimacyRegistration"]
+        I02["INV-I02<br/>AccountabilityBinding"]
+        I03["INV-I03<br/>AuditabilityRequired"]
+        I04["INV-I04<br/>ModelNeutrality"]
+        I05["INV-I05<br/>BackwardValidity"]
+    end
+
+    subgraph Governance["📋 Governance Layer"]
+        O01["INV-O01<br/>ValidityWindows"]
+        O02["INV-O02<br/>CredentialCompromise"]
+        O03["INV-O03<br/>BypassPressure"]
+        O04["INV-O04<br/>SchemaGovernance"]
+    end
+
+    %% Foundation internal
+    F05 --> F02
+
+    %% Validation → Foundation
+    V01 --> F01
+    V01 --> F03
+    V01 --> F04
+    V02 --> F01
+    V03 --> F01
+    V03 --> F03
+    V04 --> F01
+    V05 --> F01
+    V05 --> F02
+    V06 --> F02
+
+    %% Guarantees → Foundation + Validation
+    G01 --> F02
+    G01 --> V01
+    G02 --> F03
+    G02 --> V03
+    G03 --> F02
+    G03 --> F05
+    G04 --> F01
+    G04 --> V02
+    G05 --> F02
+    G05 --> V04
+
+    %% Detection → Foundation + Guarantees
+    D01 --> F02
+    D01 --> G02
+    D02 --> F02
+    D02 --> V02
+    D03 --> F03
+    D03 --> G02
+    D04 --> F02
+    D05 --> V04
+    D05 --> G05
+
+    %% Edge → Foundation + Validation
+    E01 --> F01
+    E02 --> V05
+    E03 --> V01
+    E03 --> V03
+    E04 --> F01
+    E05 --> F03
+
+    %% Evolution → Guarantees
+    I01 --> G01
+    I02 --> G02
+    I02 --> F03
+    I03 --> G03
+    I04 --> G04
+    I05 --> G05
+
+    %% Governance → Evolution + Foundation
+    O01 --> I05
+    O02 --> F03
+    O03 --> F02
+    O04 --> F01
+
+    %% Styling for critical path
+    style F01 fill:#ff6b6b,stroke:#c0392b,stroke-width:3px
+    style F02 fill:#ff6b6b,stroke:#c0392b,stroke-width:3px
+    style F03 fill:#ff6b6b,stroke:#c0392b,stroke-width:3px

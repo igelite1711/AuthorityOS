@@ -1,0 +1,534 @@
+[
+    {
+        "id": "INV-F01",
+        "statement": "All core types are defined with branded identifiers preventing invalid states",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "TypeScript strict mode enabled; branded type definitions exist",
+        "post_check": "DecisionId, EntityId, IdempotencyKey are branded; null identity rejected at compile time",
+        "rollback": "Append REVOKE_TYPE_DEF record; regenerate types.ts from SPINE.md",
+        "dependencies": [],
+        "decay_window": "60_MONTHS",
+        "owner": "core/types.ts"
+    },
+    {
+        "id": "INV-F02",
+        "statement": "All log entries are append-only with SHA-256 hash chain",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Storage backend initialized; previous hash available",
+        "post_check": "verify() returns valid hash chain; modification attempts fail with hash mismatch",
+        "rollback": "Append CORRUPTION_DETECTED record; restore from last verified backup",
+        "dependencies": [],
+        "decay_window": "36_MONTHS",
+        "owner": "core/immutable-log.ts"
+    },
+    {
+        "id": "INV-F03",
+        "statement": "All entity identities are verified against credential authority",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Identity authority reachable OR fallback mode active",
+        "post_check": "CredentialVerification.valid === true for all accepted entities",
+        "rollback": "Append SESSION_INVALIDATED record; require re-authentication",
+        "dependencies": [],
+        "decay_window": "24_MONTHS",
+        "owner": "core/identity.ts"
+    },
+    {
+        "id": "INV-F04",
+        "statement": "System time is synchronized within tolerance from verified sources",
+        "type": "TEMPORAL",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "At least one time source reachable",
+        "post_check": "Drift ≤ configured tolerance; drift alert raised if exceeded",
+        "rollback": "Append TIME_SYNC_FAILURE record; enter degraded mode; reject time-sensitive operations",
+        "dependencies": [],
+        "decay_window": "12_MONTHS",
+        "owner": "core/time-source.ts"
+    },
+    {
+        "id": "INV-F05",
+        "statement": "Audit views derive exclusively from immutable log",
+        "type": "STATE",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Immutable log accessible",
+        "post_check": "Audit view contains no data not in immutable log",
+        "rollback": "Append AUDIT_STORE_REGENERATE record; regenerate from immutable log",
+        "dependencies": [
+            "INV-F02"
+        ],
+        "decay_window": "24_MONTHS",
+        "owner": "core/audit-store.ts"
+    },
+    {
+        "id": "INV-V01",
+        "statement": "All decision submissions satisfy Input A validation rules",
+        "type": "TRANSITION",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Purpose registry loaded; taxonomy loaded; credentials verified; time synced",
+        "post_check": "Purpose → mandate; context → taxonomy; AI ≠ null; risk matches heuristics; credentials valid; drift ≤ tolerance",
+        "rollback": "Append SUBMISSION_REJECTED record with reason, timestamp, input hash",
+        "dependencies": [
+            "INV-F01",
+            "INV-F03",
+            "INV-F04"
+        ],
+        "decay_window": "12_MONTHS",
+        "owner": "validators/decision-submission.ts"
+    },
+    {
+        "id": "INV-V02",
+        "statement": "All AI attributions declare model ID, version, training category, environment",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Model registry accessible",
+        "post_check": "No null fields; no anonymous models; model registered",
+        "rollback": "Append ATTRIBUTION_BLOCKED record; block legitimacy assessment",
+        "dependencies": [
+            "INV-F01"
+        ],
+        "decay_window": "6_MONTHS",
+        "owner": "validators/ai-attribution.ts"
+    },
+    {
+        "id": "INV-V03",
+        "statement": "All human reviews are from verified, authorized reviewers",
+        "type": "TRANSITION",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Reviewer identity verified; role-risk matrix loaded",
+        "post_check": "Reviewer authorized for risk level; action time-bounded; rationale present for overrides",
+        "rollback": "Append REVIEW_INVALID record; do not apply review action",
+        "dependencies": [
+            "INV-F01",
+            "INV-F03"
+        ],
+        "decay_window": "12_MONTHS",
+        "owner": "validators/human-review.ts"
+    },
+    {
+        "id": "INV-V04",
+        "statement": "All compliance contexts reference registered, versioned frameworks",
+        "type": "STATE",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Framework registry loaded",
+        "post_check": "Framework registered; version specified; jurisdiction consistent",
+        "rollback": "Append COMPLIANCE_REJECTED record with framework, version, reason",
+        "dependencies": [
+            "INV-F01"
+        ],
+        "decay_window": "12_MONTHS",
+        "owner": "validators/compliance-context.ts"
+    },
+    {
+        "id": "INV-V05",
+        "statement": "Duplicate submissions are detected and handled idempotently",
+        "type": "TRANSITION",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Idempotency key store accessible",
+        "post_check": "Duplicate key → return existing Decision ID; no new record created",
+        "rollback": "N/A (idempotent by design - no rollback needed)",
+        "dependencies": [
+            "INV-F01",
+            "INV-F02"
+        ],
+        "decay_window": "24_MONTHS",
+        "owner": "engine/decision-engine.ts"
+    },
+    {
+        "id": "INV-V06",
+        "statement": "All validation rejections create immutable records",
+        "type": "STATE",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Immutable log accessible",
+        "post_check": "Rejection logged with reason, timestamp, input hash",
+        "rollback": "N/A (append-only - rejection is the rollback)",
+        "dependencies": [
+            "INV-F02"
+        ],
+        "decay_window": "36_MONTHS",
+        "owner": "core/immutable-log.ts"
+    },
+    {
+        "id": "INV-G01",
+        "statement": "Every registered decision can be reconstructed end-to-end",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Decision registered; log accessible",
+        "post_check": "Decision ID → full record; all transitions logged; no orphans",
+        "rollback": "Append DECISION_UNRESOLVABLE record; trigger audit alert",
+        "dependencies": [
+            "INV-F02",
+            "INV-V01"
+        ],
+        "decay_window": "36_MONTHS",
+        "owner": "guarantees/traceability.ts"
+    },
+    {
+        "id": "INV-G02",
+        "statement": "Every decision has at least one accountable entity",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Entity identity verified",
+        "post_check": "≥1 accountable entity; human for MEDIUM+; no unsigned grants",
+        "rollback": "Append LEGITIMACY_BLOCKED record; require attribution",
+        "dependencies": [
+            "INV-F03",
+            "INV-V03"
+        ],
+        "decay_window": "24_MONTHS",
+        "owner": "guarantees/accountability.ts"
+    },
+    {
+        "id": "INV-G03",
+        "statement": "Decisions are audit-ready at all times",
+        "type": "STATE",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Audit store derived; log accessible",
+        "post_check": "Audit view generated without additional data; compliance mapping reproducible",
+        "rollback": "Append AUDIT_REGENERATION record; regenerate from immutable log",
+        "dependencies": [
+            "INV-F02",
+            "INV-F05"
+        ],
+        "decay_window": "24_MONTHS",
+        "owner": "guarantees/audit-readiness.ts"
+    },
+    {
+        "id": "INV-G04",
+        "statement": "Authority OS does not depend on any AI model behavior",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "N/A (compile-time verification)",
+        "post_check": "No inference logic; model metadata only; replaceable references",
+        "rollback": "Append INFERENCE_CODE_REMOVED record; restore metadata-only schema",
+        "dependencies": [
+            "INV-F01",
+            "INV-V02"
+        ],
+        "decay_window": "36_MONTHS",
+        "owner": "guarantees/model-agnosticism.ts"
+    },
+    {
+        "id": "INV-G05",
+        "statement": "Past decisions remain valid under their original rules",
+        "type": "TEMPORAL",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Versioned frameworks; historical log preserved",
+        "post_check": "Historical replay yields identical outcomes",
+        "rollback": "N/A (append-only history - immutable by design)",
+        "dependencies": [
+            "INV-F02",
+            "INV-V04"
+        ],
+        "decay_window": "36_MONTHS",
+        "owner": "guarantees/temporal-integrity.ts"
+    },
+    {
+        "id": "INV-D01",
+        "statement": "No decision exists without accountable entity",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Log scan capability active",
+        "post_check": "Scan returns zero missing identity; hard fail on legitimacy without attribution",
+        "rollback": "Append DECISION_QUARANTINED record; require attribution before proceeding",
+        "dependencies": [
+            "INV-F02",
+            "INV-G02"
+        ],
+        "decay_window": "36_MONTHS",
+        "owner": "detection/unattributed.ts"
+    },
+    {
+        "id": "INV-D02",
+        "statement": "AI usage is always declared when present",
+        "type": "PROBABILISTIC",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Process metadata accessible",
+        "post_check": "Cross-check passes; no inconsistencies detected",
+        "rollback": "Append AI_DECLARATION_REQUIRED record; flag decision for review",
+        "dependencies": [
+            "INV-F02",
+            "INV-V02"
+        ],
+        "decay_window": "12_MONTHS",
+        "owner": "detection/silent-ai.ts"
+    },
+    {
+        "id": "INV-D03",
+        "statement": "No approval by unauthorized reviewer",
+        "type": "TRANSITION",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Role-risk matrix loaded",
+        "post_check": "Role-risk check passes; post-hoc audit finds no violations",
+        "rollback": "Append APPROVAL_REVOKED record; require re-review by authorized reviewer",
+        "dependencies": [
+            "INV-F03",
+            "INV-G02"
+        ],
+        "decay_window": "12_MONTHS",
+        "owner": "detection/illegitimate-approval.ts"
+    },
+    {
+        "id": "INV-D04",
+        "statement": "Past records cannot be altered",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Hash chain intact",
+        "post_check": "Hash verification passes; append-only verified",
+        "rollback": "Append CORRUPTION_DETECTED record; restore from backup; reject entries after corruption",
+        "dependencies": [
+            "INV-F02"
+        ],
+        "decay_window": "36_MONTHS",
+        "owner": "detection/retroactive-modification.ts"
+    },
+    {
+        "id": "INV-D05",
+        "statement": "Decisions are evaluated against correct framework version",
+        "type": "TEMPORAL",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Framework versions tracked",
+        "post_check": "Version mismatch raises alert; replay verification passes",
+        "rollback": "Append VERSION_MISMATCH record; re-evaluate with correct version",
+        "dependencies": [
+            "INV-V04",
+            "INV-G05"
+        ],
+        "decay_window": "12_MONTHS",
+        "owner": "detection/compliance-drift.ts"
+    },
+    {
+        "id": "INV-E01",
+        "statement": "Decision IDs are generated atomically without duplicates",
+        "type": "TRANSITION",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "ID generator initialized; atomic lock available",
+        "post_check": "Concurrent generation → unique IDs; no collisions",
+        "rollback": "N/A (atomic by design - collision prevented at generation)",
+        "dependencies": [
+            "INV-F01"
+        ],
+        "decay_window": "24_MONTHS",
+        "owner": "engine/decision-engine.ts"
+    },
+    {
+        "id": "INV-E02",
+        "statement": "Duplicate submissions return same result without side effects",
+        "type": "TRANSITION",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Idempotency store accessible",
+        "post_check": "Same input → same output; no duplicate records created",
+        "rollback": "N/A (idempotent by design)",
+        "dependencies": [
+            "INV-V05"
+        ],
+        "decay_window": "24_MONTHS",
+        "owner": "engine/decision-engine.ts"
+    },
+    {
+        "id": "INV-E03",
+        "statement": "Review requirements scale with risk classification",
+        "type": "TRANSITION",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Risk tier matrix loaded",
+        "post_check": "LOW: auto within bounds; MEDIUM: 1 reviewer; HIGH: 2+ reviewers; CRITICAL: full review",
+        "rollback": "Append TIER_ESCALATED record; apply stricter tier if uncertain",
+        "dependencies": [
+            "INV-V01",
+            "INV-V03"
+        ],
+        "decay_window": "6_MONTHS",
+        "owner": "engine/review-tiers.ts"
+    },
+    {
+        "id": "INV-E04",
+        "statement": "All automated actions operate within declared bounds",
+        "type": "STATE",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Automation bounds declared for entity",
+        "post_check": "Action within bounds; declaring entity logged",
+        "rollback": "Append AUTOMATION_BLOCKED record; require human review",
+        "dependencies": [
+            "INV-F01"
+        ],
+        "decay_window": "12_MONTHS",
+        "owner": "engine/automation-bounds.ts"
+    },
+    {
+        "id": "INV-E05",
+        "statement": "System degrades gracefully when identity authority unavailable",
+        "type": "STATE",
+        "criticality": "OPTIONAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Fallback mode configured",
+        "post_check": "Cached credentials used; alert raised; time-limited operations only",
+        "rollback": "Append FALLBACK_EXPIRED record; block new authentications until authority restored",
+        "dependencies": [
+            "INV-F03"
+        ],
+        "decay_window": "12_MONTHS",
+        "owner": "core/identity.ts"
+    },
+    {
+        "id": "INV-I01",
+        "statement": "All legitimacy derives from registered Decision ID",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Decision ID exists in registry",
+        "post_check": "No alternative legitimacy paths; all features reference Decision ID",
+        "rollback": "Append FEATURE_REMOVED record; remove non-compliant feature",
+        "dependencies": [
+            "INV-G01"
+        ],
+        "decay_window": "NEVER",
+        "owner": "architecture"
+    },
+    {
+        "id": "INV-I02",
+        "statement": "Identity binding enforced at schema level, cannot be deprecated",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Schema includes EntityId as required field",
+        "post_check": "Removing EntityId breaks schema; no nullable identity allowed",
+        "rollback": "Append SCHEMA_RESTORED record; reject breaking change",
+        "dependencies": [
+            "INV-G02",
+            "INV-F03"
+        ],
+        "decay_window": "NEVER",
+        "owner": "architecture"
+    },
+    {
+        "id": "INV-I03",
+        "statement": "Audit views derive from core records, not auxiliary services",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Audit store exists and is derived",
+        "post_check": "No external dependencies for audit; core records sufficient",
+        "rollback": "Append AUXILIARY_AUDIT_REMOVED record; regenerate from core",
+        "dependencies": [
+            "INV-G03"
+        ],
+        "decay_window": "NEVER",
+        "owner": "architecture"
+    },
+    {
+        "id": "INV-I04",
+        "statement": "System never consumes model outputs, only metadata",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "N/A (compile-time + code review)",
+        "post_check": "No inference calls; no model output parsing; metadata only",
+        "rollback": "Append INFERENCE_REMOVED record; remove model consumption code",
+        "dependencies": [
+            "INV-G04"
+        ],
+        "decay_window": "NEVER",
+        "owner": "architecture"
+    },
+    {
+        "id": "INV-I05",
+        "statement": "Versioning applies only forward; historical logic immutable",
+        "type": "TEMPORAL",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Historical log preserved",
+        "post_check": "Replay with original rules yields identical outcome",
+        "rollback": "N/A (immutable by design)",
+        "dependencies": [
+            "INV-G05"
+        ],
+        "decay_window": "NEVER",
+        "owner": "core/temporal-integrity.ts"
+    },
+    {
+        "id": "INV-O01",
+        "statement": "Assumption validity is tracked and enforced",
+        "type": "TEMPORAL",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Validity tracker initialized with decay windows",
+        "post_check": "Alerts before expiry; expired assumptions block new decisions",
+        "rollback": "Append VALIDITY_EXPIRED record; force re-verification",
+        "dependencies": [
+            "INV-I05"
+        ],
+        "decay_window": "6_MONTHS",
+        "owner": "governance/validity-tracker.ts"
+    },
+    {
+        "id": "INV-O02",
+        "statement": "Credential compromise is detected and contained",
+        "type": "STATE",
+        "criticality": "CRITICAL",
+        "enforcement": "BLOCK",
+        "pre_check": "Anomaly detection active",
+        "post_check": "Compromise detected → sessions revoked; audit trail preserved",
+        "rollback": "Append COMPROMISE_CONTAINED record; rotate credentials; re-authenticate all sessions",
+        "dependencies": [
+            "INV-F03"
+        ],
+        "decay_window": "12_MONTHS",
+        "owner": "governance/governance.ts"
+    },
+    {
+        "id": "INV-O03",
+        "statement": "Institutional bypass pressure is logged and alertable",
+        "type": "STATE",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Logging infrastructure active",
+        "post_check": "Bypass attempts logged immutably; alerts raised",
+        "rollback": "N/A (append-only - bypass attempts always logged)",
+        "dependencies": [
+            "INV-F02"
+        ],
+        "decay_window": "24_MONTHS",
+        "owner": "governance/governance.ts"
+    },
+    {
+        "id": "INV-O04",
+        "statement": "Schema extensions preserve core field immutability",
+        "type": "STATE",
+        "criticality": "IMPORTANT",
+        "enforcement": "BLOCK",
+        "pre_check": "Schema governance process defined",
+        "post_check": "Core fields unchanged; extensions additive only; no breaking changes",
+        "rollback": "Append EXTENSION_REJECTED record; reject breaking extension",
+        "dependencies": [
+            "INV-F01"
+        ],
+        "decay_window": "24_MONTHS",
+        "owner": "governance/governance.ts"
+    }
+]

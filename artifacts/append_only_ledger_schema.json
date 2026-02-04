@@ -1,0 +1,334 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Authority OS Append-Only Ledger Schema",
+    "description": "Schema for immutable rollback records and audit logs",
+    "definitions": {
+        "hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$|^GENESIS$",
+            "description": "SHA-256 hash or GENESIS for first entry"
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 timestamp"
+        },
+        "invariant_id": {
+            "type": "string",
+            "pattern": "^INV-[A-Z]\\d{2}$",
+            "description": "Invariant identifier (e.g., INV-F01)"
+        }
+    },
+    "ledger": {
+        "type": "object",
+        "properties": {
+            "ledger_id": {
+                "type": "string",
+                "description": "Unique ledger identifier"
+            },
+            "ledger_type": {
+                "type": "string",
+                "enum": [
+                    "ROLLBACK",
+                    "AUDIT"
+                ],
+                "description": "Type of ledger"
+            },
+            "created_at": {
+                "$ref": "#/definitions/timestamp"
+            },
+            "entries": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/entry"
+                }
+            },
+            "current_hash": {
+                "$ref": "#/definitions/hash"
+            },
+            "entry_count": {
+                "type": "integer",
+                "minimum": 0
+            }
+        },
+        "required": [
+            "ledger_id",
+            "ledger_type",
+            "created_at",
+            "entries",
+            "current_hash"
+        ]
+    },
+    "entry": {
+        "type": "object",
+        "properties": {
+            "entry_id": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Sequential entry number"
+            },
+            "entry_hash": {
+                "$ref": "#/definitions/hash"
+            },
+            "previous_hash": {
+                "$ref": "#/definitions/hash"
+            },
+            "timestamp": {
+                "$ref": "#/definitions/timestamp"
+            },
+            "entry_type": {
+                "type": "string",
+                "enum": [
+                    "ROLLBACK_RECORD",
+                    "INVARIANT_CHECK",
+                    "GATE_TRANSITION",
+                    "HEALTH_SCORE_UPDATE"
+                ]
+            },
+            "payload": {
+                "oneOf": [
+                    {
+                        "$ref": "#/rollback_record"
+                    },
+                    {
+                        "$ref": "#/invariant_check"
+                    },
+                    {
+                        "$ref": "#/gate_transition"
+                    },
+                    {
+                        "$ref": "#/health_score_update"
+                    }
+                ]
+            }
+        },
+        "required": [
+            "entry_id",
+            "entry_hash",
+            "previous_hash",
+            "timestamp",
+            "entry_type",
+            "payload"
+        ]
+    },
+    "rollback_record": {
+        "type": "object",
+        "properties": {
+            "invariant_id": {
+                "$ref": "#/definitions/invariant_id"
+            },
+            "record_type": {
+                "type": "string",
+                "enum": [
+                    "REVOKE_TYPE_DEF",
+                    "CORRUPTION_DETECTED",
+                    "SESSION_INVALIDATED",
+                    "TIME_SYNC_FAILURE",
+                    "AUDIT_STORE_REGENERATE",
+                    "SUBMISSION_REJECTED",
+                    "ATTRIBUTION_BLOCKED",
+                    "REVIEW_INVALID",
+                    "COMPLIANCE_REJECTED",
+                    "DECISION_UNRESOLVABLE",
+                    "LEGITIMACY_BLOCKED",
+                    "AUDIT_REGENERATION",
+                    "INFERENCE_CODE_REMOVED",
+                    "DECISION_QUARANTINED",
+                    "AI_DECLARATION_REQUIRED",
+                    "APPROVAL_REVOKED",
+                    "VERSION_MISMATCH",
+                    "TIER_ESCALATED",
+                    "AUTOMATION_BLOCKED",
+                    "FALLBACK_EXPIRED",
+                    "FEATURE_REMOVED",
+                    "SCHEMA_RESTORED",
+                    "AUXILIARY_AUDIT_REMOVED",
+                    "INFERENCE_REMOVED",
+                    "VALIDITY_EXPIRED",
+                    "COMPROMISE_CONTAINED",
+                    "EXTENSION_REJECTED"
+                ]
+            },
+            "action": {
+                "type": "string",
+                "description": "Compensating action taken"
+            },
+            "context": {
+                "type": "object",
+                "properties": {
+                    "decision_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "entity_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "affected_entries": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                }
+            },
+            "reversible": {
+                "type": "boolean",
+                "const": false,
+                "description": "Rollback records are never reversible (append-only)"
+            }
+        },
+        "required": [
+            "invariant_id",
+            "record_type",
+            "action",
+            "reversible"
+        ]
+    },
+    "invariant_check": {
+        "type": "object",
+        "properties": {
+            "invariant_id": {
+                "$ref": "#/definitions/invariant_id"
+            },
+            "check_type": {
+                "type": "string",
+                "enum": [
+                    "PRE_CHECK",
+                    "POST_CHECK"
+                ]
+            },
+            "result": {
+                "type": "string",
+                "enum": [
+                    "PASS",
+                    "BLOCK",
+                    "ROLLBACK"
+                ]
+            },
+            "message": {
+                "type": "string"
+            },
+            "execution_time_ms": {
+                "type": "number",
+                "minimum": 0
+            }
+        },
+        "required": [
+            "invariant_id",
+            "check_type",
+            "result"
+        ]
+    },
+    "gate_transition": {
+        "type": "object",
+        "properties": {
+            "gate_name": {
+                "type": "string",
+                "const": "INVARIANTS_VERIFIED"
+            },
+            "transition_result": {
+                "type": "string",
+                "enum": [
+                    "ALLOWED",
+                    "BLOCKED"
+                ]
+            },
+            "health_score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+            },
+            "failed_invariants": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/definitions/invariant_id"
+                }
+            },
+            "blocking_reasons": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            }
+        },
+        "required": [
+            "gate_name",
+            "transition_result",
+            "health_score"
+        ]
+    },
+    "health_score_update": {
+        "type": "object",
+        "properties": {
+            "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+            },
+            "total_weight": {
+                "type": "integer"
+            },
+            "satisfied_weight": {
+                "type": "integer"
+            },
+            "invariant_statuses": {
+                "type": "object",
+                "additionalProperties": {
+                    "type": "boolean"
+                }
+            },
+            "critical_path_status": {
+                "type": "object",
+                "properties": {
+                    "INV-F01": {
+                        "type": "boolean"
+                    },
+                    "INV-F02": {
+                        "type": "boolean"
+                    },
+                    "INV-F03": {
+                        "type": "boolean"
+                    }
+                }
+            }
+        },
+        "required": [
+            "score",
+            "total_weight",
+            "satisfied_weight"
+        ]
+    },
+    "immutability_constraints": {
+        "description": "Rules enforced by the ledger system",
+        "rules": [
+            {
+                "rule": "APPEND_ONLY",
+                "description": "New entries can only be appended, never inserted or modified"
+            },
+            {
+                "rule": "HASH_CHAIN",
+                "description": "Each entry's hash includes the previous entry's hash"
+            },
+            {
+                "rule": "NO_DELETION",
+                "description": "Entries cannot be deleted once appended"
+            },
+            {
+                "rule": "COMPENSATING_RECORDS",
+                "description": "Rollbacks create new records, they do not modify existing ones"
+            },
+            {
+                "rule": "VERIFIABLE",
+                "description": "Chain integrity can be verified by recomputing hashes"
+            }
+        ]
+    }
+}

@@ -1,0 +1,65 @@
+{
+    "total_pairs_analyzed": 595,
+    "conflicts_found": 0,
+    "tensions_identified": 4,
+    "tensions_resolved": 4,
+    "unresolved_conflicts": 0,
+    "analysis": [
+        {
+            "pair": [
+                "INV-V01",
+                "INV-E03"
+            ],
+            "tension_type": "SPEED_VS_REVIEW",
+            "description": "INV-V01 requires all submissions satisfy validation rules immediately, while INV-E03 allows auto-approval for LOW risk within bounds",
+            "can_both_hold": true,
+            "resolution": "No conflict: INV-E03 is a refinement of INV-V01. LOW risk auto-approval IS part of validation rules when automation bounds are declared (INV-E04). The validation includes risk tier checking.",
+            "priority_if_conflict": null,
+            "status": "RESOLVED"
+        },
+        {
+            "pair": [
+                "INV-G04",
+                "INV-V02"
+            ],
+            "tension_type": "METADATA_COMPLETENESS",
+            "description": "INV-G04 requires model agnosticism (metadata only), while INV-V02 requires complete AI attribution metadata",
+            "can_both_hold": true,
+            "resolution": "No conflict: Both require metadata. INV-G04 prohibits consuming model OUTPUTS (inference results), not metadata. INV-V02 requires declaring metadata ABOUT the model (ID, version, category, environment). These are complementary.",
+            "priority_if_conflict": null,
+            "status": "RESOLVED"
+        },
+        {
+            "pair": [
+                "INV-E05",
+                "INV-F03"
+            ],
+            "tension_type": "AVAILABILITY_VS_SECURITY",
+            "description": "INV-E05 allows fallback with cached credentials when identity authority is unavailable, while INV-F03 requires all identities verified against credential authority",
+            "can_both_hold": true,
+            "resolution": "No conflict: INV-F03 has explicit precondition 'Identity authority reachable OR fallback mode active'. INV-E05 defines what fallback mode means. The postcondition of INV-E05 explicitly limits operations to 'time-limited' and raises alerts. Both invariants are designed to work together.",
+            "priority_if_conflict": "INV-F03",
+            "status": "RESOLVED"
+        },
+        {
+            "pair": [
+                "INV-D04",
+                "INV-F05"
+            ],
+            "tension_type": "IMMUTABILITY_VS_REGENERATION",
+            "description": "INV-D04 states past records cannot be altered, while INV-F05 allows audit store regeneration from immutable log",
+            "can_both_hold": true,
+            "resolution": "No conflict: INV-D04 applies to the immutable log (source of truth). INV-F05's audit store is a DERIVED VIEW, not the authoritative record. Regeneration of derived views does not mutate historical immutable records. The audit store rollback appends a REGENERATION record, maintaining append-only semantics.",
+            "priority_if_conflict": "INV-D04",
+            "status": "RESOLVED"
+        }
+    ],
+    "structural_conflicts": [],
+    "postcondition_contradictions": [],
+    "enforcement_conflicts": [],
+    "conclusion": {
+        "status": "ALL_TENSIONS_RESOLVED",
+        "message": "All 595 invariant pairs analyzed. 4 tensions identified and resolved through design. No postcondition contradictions. No enforcement conflicts. System is internally consistent.",
+        "ready_for_verification_gate": true
+    }
+}

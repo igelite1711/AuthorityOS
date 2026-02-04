@@ -1,0 +1,26 @@
+{
+    "name": "authority-os",
+    "version": "0.1.0",
+    "description": "Authority OS — Constitutional Spine for AI-Assisted Decisions",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "scripts": {
+        "build": "tsc",
+        "test:gate": "npx ts-node src/governance/test-gate.ts",
+        "lint": "tsc --noEmit",
+        "clean": "rimraf dist"
+    },
+    "keywords": [
+        "ai-governance",
+        "decision-authority",
+        "audit-trail",
+        "compliance"
+    ],
+    "author": "Authority OS Team",
+    "license": "UNLICENSED",
+    "devDependencies": {
+        "typescript": "^5.3.0",
+        "ts-node": "^10.9.2",
+        "rimraf": "^5.0.0"
+    }
+}

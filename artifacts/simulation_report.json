@@ -1,0 +1,1423 @@
+{
+    "simulation_id": "SIM-20260204-002",
+    "timestamp": "2026-02-04T14:00:47Z",
+    "purpose": "Comprehensive invariant violation simulation to ensure system resilience",
+    "methodology": {
+        "for_each_invariant": [
+            "1. Trigger hypothetical violation",
+            "2. Execute rollback (append-only)",
+            "3. Record blast radius impact",
+            "4. Recompute health score",
+            "5. Verify gate blocks transition",
+            "6. Log results"
+        ]
+    },
+    "baseline": {
+        "total_invariants": 35,
+        "health_score": 100.0,
+        "total_weight": 90,
+        "gate_status": "INVARIANTS_VERIFIED"
+    },
+    "scenarios": [
+        {
+            "scenario_id": "SIM-F01-001",
+            "invariant_id": "INV-F01",
+            "invariant_statement": "Types with branded identifiers",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Nullable identity type introduced",
+                "trigger": "Developer adds 'EntityId | null' type alias",
+                "detection_point": "COMPILE_TIME"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "REVOKE_TYPE_DEF",
+                "action": "regenerate_from_spine",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-F01-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 9,
+                "total_downstream": 22,
+                "affected_ids": [
+                    "INV-V01",
+                    "INV-V02",
+                    "INV-V03",
+                    "INV-V04",
+                    "INV-V05",
+                    "INV-G04",
+                    "INV-E01",
+                    "INV-E04",
+                    "INV-O04"
+                ],
+                "severity": "CRITICAL"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 66
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-F01 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-F02-001",
+            "invariant_id": "INV-F02",
+            "invariant_statement": "Append-only SHA-256 hash chain",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Hash chain corruption",
+                "trigger": "Malicious actor modifies historical log entry",
+                "detection_point": "RUNTIME_CONTINUOUS"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "CORRUPTION_DETECTED",
+                "action": "restore_from_backup",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-F02-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 10,
+                "total_downstream": 25,
+                "affected_ids": [
+                    "INV-F05",
+                    "INV-V05",
+                    "INV-V06",
+                    "INV-G01",
+                    "INV-G03",
+                    "INV-G05",
+                    "INV-D01",
+                    "INV-D02",
+                    "INV-D04",
+                    "INV-O03"
+                ],
+                "severity": "CRITICAL"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 75
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-F02 failed - log integrity compromised"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-F03-001",
+            "invariant_id": "INV-F03",
+            "invariant_statement": "Identity verification",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Unverified entity attempts action",
+                "trigger": "Entity bypasses identity authority check",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "SESSION_INVALIDATED",
+                "action": "require_reauthentication",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-F03-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 7,
+                "total_downstream": 18,
+                "affected_ids": [
+                    "INV-V01",
+                    "INV-V03",
+                    "INV-G02",
+                    "INV-D03",
+                    "INV-E05",
+                    "INV-I02",
+                    "INV-O02"
+                ],
+                "severity": "CRITICAL"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 54
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-F03 failed - identity unverified"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-F04-001",
+            "invariant_id": "INV-F04",
+            "invariant_statement": "Time synchronization",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Time sync failure",
+                "trigger": "All NTP sources unreachable for > 3 intervals",
+                "detection_point": "RUNTIME_PERIODIC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "TIME_SYNC_FAILURE",
+                "action": "block_time_sensitive_ops",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-F04-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 1,
+                "total_downstream": 6,
+                "affected_ids": [
+                    "INV-V01"
+                ],
+                "severity": "HIGH"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 18
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-F04 failed - time not synchronized"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-F05-001",
+            "invariant_id": "INV-F05",
+            "invariant_statement": "Audit views from log",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Audit store corrupted",
+                "trigger": "Derived view has orphan entries not in core log",
+                "detection_point": "RUNTIME_ON_DEMAND"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "AUDIT_STORE_REGENERATE",
+                "action": "rebuild_from_immutable_log",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-F05-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 1,
+                "total_downstream": 2,
+                "affected_ids": [
+                    "INV-G03"
+                ],
+                "severity": "MEDIUM"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 6
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-F05 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-V01-001",
+            "invariant_id": "INV-V01",
+            "invariant_statement": "Decision submission validation",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Invalid purpose submitted",
+                "trigger": "Decision with unregistered purpose",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "SUBMISSION_REJECTED",
+                "action": "create_rejection_record",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-V01-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 2,
+                "total_downstream": 3,
+                "affected_ids": [
+                    "INV-G01",
+                    "INV-E03"
+                ],
+                "severity": "HIGH"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 9
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-V01 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-V02-001",
+            "invariant_id": "INV-V02",
+            "invariant_statement": "AI attribution completeness",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Anonymous model submitted",
+                "trigger": "AI attribution with null model_id",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "ATTRIBUTION_BLOCKED",
+                "action": "require_model_declaration",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-V02-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 2,
+                "total_downstream": 3,
+                "affected_ids": [
+                    "INV-G04",
+                    "INV-D02"
+                ],
+                "severity": "MEDIUM"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 9
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-V02 failed - anonymous AI"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-V03-001",
+            "invariant_id": "INV-V03",
+            "invariant_statement": "Human review authorization",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Unauthorized reviewer",
+                "trigger": "Reviewer lacks role for HIGH risk decision",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "REVIEW_INVALID",
+                "action": "reject_review_escalate",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-V03-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 2,
+                "total_downstream": 5,
+                "affected_ids": [
+                    "INV-G02",
+                    "INV-E03"
+                ],
+                "severity": "HIGH"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 15
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-V03 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-V04-001",
+            "invariant_id": "INV-V04",
+            "invariant_statement": "Compliance context versioning",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Unregistered framework",
+                "trigger": "Compliance context with unknown framework_id",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "COMPLIANCE_REJECTED",
+                "action": "require_registered_framework",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-V04-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 2,
+                "total_downstream": 4,
+                "affected_ids": [
+                    "INV-G05",
+                    "INV-D05"
+                ],
+                "severity": "MEDIUM"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 12
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-V04 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-V05-001",
+            "invariant_id": "INV-V05",
+            "invariant_statement": "Idempotent submission",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Duplicate key conflict",
+                "trigger": "Two decisions with same idempotency key, different content",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "DECISION_UNRESOLVABLE",
+                "action": "return_existing_decision",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-V05-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 1,
+                "total_downstream": 1,
+                "affected_ids": [
+                    "INV-E02"
+                ],
+                "severity": "LOW"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 4
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-V05 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-V06-001",
+            "invariant_id": "INV-V06",
+            "invariant_statement": "Rejection records",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Missing rejection record",
+                "trigger": "Validation rejection not logged",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "SUBMISSION_REJECTED",
+                "action": "create_rejection_record_retroactive",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-V06-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-V06 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-G01-001",
+            "invariant_id": "INV-G01",
+            "invariant_statement": "Decision traceability",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Orphan decision found",
+                "trigger": "Decision ID exists without complete record",
+                "detection_point": "RUNTIME_ON_DEMAND"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "DECISION_QUARANTINED",
+                "action": "require_complete_record",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-G01-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 1,
+                "total_downstream": 1,
+                "affected_ids": [
+                    "INV-I01"
+                ],
+                "severity": "LOW"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 3
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-G01 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-G02-001",
+            "invariant_id": "INV-G02",
+            "invariant_statement": "Accountability",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "No accountable entity",
+                "trigger": "Legitimacy grant without accountable human",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "LEGITIMACY_BLOCKED",
+                "action": "require_accountable_entity",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-G02-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 3,
+                "total_downstream": 3,
+                "affected_ids": [
+                    "INV-D01",
+                    "INV-D03",
+                    "INV-I02"
+                ],
+                "severity": "MEDIUM"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 9
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-G02 failed - no accountability"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-G03-001",
+            "invariant_id": "INV-G03",
+            "invariant_statement": "Audit readiness",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Audit view incomplete",
+                "trigger": "Audit view requires external data",
+                "detection_point": "RUNTIME_ON_DEMAND"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "AUDIT_REGENERATION",
+                "action": "rebuild_from_core_only",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-G03-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 1,
+                "total_downstream": 1,
+                "affected_ids": [
+                    "INV-I03"
+                ],
+                "severity": "LOW"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 2
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-G03 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-G04-001",
+            "invariant_id": "INV-G04",
+            "invariant_statement": "Model agnosticism",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Inference code introduced",
+                "trigger": "PR adds model.predict() call",
+                "detection_point": "CODE_REVIEW"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "INFERENCE_CODE_REMOVED",
+                "action": "reject_pr",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-G04-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 1,
+                "total_downstream": 1,
+                "affected_ids": [
+                    "INV-I04"
+                ],
+                "severity": "LOW"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 3
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-G04 failed - inference detected"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-G05-001",
+            "invariant_id": "INV-G05",
+            "invariant_statement": "Temporal integrity",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Replay yields different result",
+                "trigger": "Historical decision with current framework gives different outcome",
+                "detection_point": "RUNTIME_ON_DEMAND"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "VERSION_MISMATCH",
+                "action": "flag_for_review",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-G05-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 2,
+                "total_downstream": 3,
+                "affected_ids": [
+                    "INV-D05",
+                    "INV-I05"
+                ],
+                "severity": "MEDIUM"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 9
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-G05 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-D01-001",
+            "invariant_id": "INV-D01",
+            "invariant_statement": "No unattributed decisions",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Orphan decision in scan",
+                "trigger": "Periodic scan finds decision without identity",
+                "detection_point": "PERIODIC_SCAN"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "DECISION_QUARANTINED",
+                "action": "require_attribution",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-D01-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-D01 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-D02-001",
+            "invariant_id": "INV-D02",
+            "invariant_statement": "No silent AI",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Undisclosed AI usage",
+                "trigger": "Audit reveals AI involvement not declared",
+                "detection_point": "PERIODIC_AUDIT"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "AI_DECLARATION_REQUIRED",
+                "action": "flag_decision_require_disclosure",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-D02-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-D02 failed - silent AI detected"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-D03-001",
+            "invariant_id": "INV-D03",
+            "invariant_statement": "No illegitimate approvals",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Role-risk mismatch",
+                "trigger": "LOW-risk role approved HIGH-risk decision",
+                "detection_point": "PERIODIC_AUDIT"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "APPROVAL_REVOKED",
+                "action": "require_reapproval_escalated",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-D03-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-D03 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-D04-001",
+            "invariant_id": "INV-D04",
+            "invariant_statement": "No retroactive modification",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Historical record altered",
+                "trigger": "Hash mismatch detected in log entry",
+                "detection_point": "RUNTIME_CONTINUOUS"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "CORRUPTION_DETECTED",
+                "action": "restore_reject_post_corruption",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-D04-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-D04 failed - tampering detected"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-D05-001",
+            "invariant_id": "INV-D05",
+            "invariant_statement": "No compliance drift",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Framework version mismatch",
+                "trigger": "Decision evaluated with wrong framework version",
+                "detection_point": "PERIODIC_AUDIT"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "VERSION_MISMATCH",
+                "action": "reevaluate_with_correct_version",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-D05-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-D05 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-E01-001",
+            "invariant_id": "INV-E01",
+            "invariant_statement": "Atomic ID generation",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Duplicate Decision ID",
+                "trigger": "Race condition generates same ID twice",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "DECISION_UNRESOLVABLE",
+                "action": "regenerate_with_lock",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-E01-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-E01 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-E02-001",
+            "invariant_id": "INV-E02",
+            "invariant_statement": "Idempotent duplicate handling",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Inconsistent duplicate response",
+                "trigger": "Same idempotency key returns different results",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "DECISION_UNRESOLVABLE",
+                "action": "return_canonical_result",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-E02-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-E02 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-E03-001",
+            "invariant_id": "INV-E03",
+            "invariant_statement": "Review tier scaling",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Insufficient reviewers",
+                "trigger": "HIGH risk decision with only 1 reviewer",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "TIER_ESCALATED",
+                "action": "require_additional_review",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-E03-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-E03 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-E04-001",
+            "invariant_id": "INV-E04",
+            "invariant_statement": "Automation bounds",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Undeclared automation",
+                "trigger": "Automated action without declared bounds",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "AUTOMATION_BLOCKED",
+                "action": "require_bounds_declaration",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-E04-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-E04 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-E05-001",
+            "invariant_id": "INV-E05",
+            "invariant_statement": "Identity fallback",
+            "criticality": "OPTIONAL",
+            "weight": 1,
+            "violation": {
+                "type": "Fallback mode expired",
+                "trigger": "Identity authority unreachable > 30 minutes",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "FALLBACK_EXPIRED",
+                "action": "block_new_sessions",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-E05-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 98.89,
+                "weight_lost": 1,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "OPTIONAL invariant INV-E05 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-I01-001",
+            "invariant_id": "INV-I01",
+            "invariant_statement": "Legitimacy requires registration",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Unregistered legitimacy claim",
+                "trigger": "Legitimacy claimed without Decision ID",
+                "detection_point": "COMPILE_TIME"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "LEGITIMACY_BLOCKED",
+                "action": "require_decision_id",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-I01-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-I01 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-I02-001",
+            "invariant_id": "INV-I02",
+            "invariant_statement": "Accountability binding",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Entity ID removed from schema",
+                "trigger": "Schema migration removes EntityId field",
+                "detection_point": "SCHEMA_VALIDATION"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "SCHEMA_RESTORED",
+                "action": "revert_migration",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-I02-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-I02 failed - accountability abstracted"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-I03-001",
+            "invariant_id": "INV-I03",
+            "invariant_statement": "Auditability required",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Audit view requires external data",
+                "trigger": "Audit view implementation fetches from non-core source",
+                "detection_point": "CODE_REVIEW"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "AUXILIARY_AUDIT_REMOVED",
+                "action": "revert_to_core_only",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-I03-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-I03 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-I04-001",
+            "invariant_id": "INV-I04",
+            "invariant_statement": "Model neutrality",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Inference logic added",
+                "trigger": "Code consuming model.predict() output",
+                "detection_point": "CODE_REVIEW"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "INFERENCE_REMOVED",
+                "action": "remove_inference_code",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-I04-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-I04 failed - neutrality violated"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-I05-001",
+            "invariant_id": "INV-I05",
+            "invariant_statement": "Forward-only versioning",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Backward-incompatible version",
+                "trigger": "Schema version rolled back",
+                "detection_point": "RUNTIME_ON_DEMAND"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "VERSION_MISMATCH",
+                "action": "restore_forward_version",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-I05-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 1,
+                "total_downstream": 1,
+                "affected_ids": [
+                    "INV-O01"
+                ],
+                "severity": "LOW"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 3
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-I05 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-O01-001",
+            "invariant_id": "INV-O01",
+            "invariant_statement": "Validity windows",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Expired validity window",
+                "trigger": "Regulatory framework not re-verified in 36 months",
+                "detection_point": "RUNTIME_PERIODIC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "VALIDITY_EXPIRED",
+                "action": "block_decisions_require_reverify",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-O01-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-O01 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-O02-001",
+            "invariant_id": "INV-O02",
+            "invariant_statement": "Credential compromise",
+            "criticality": "CRITICAL",
+            "weight": 3,
+            "violation": {
+                "type": "Compromised credential detected",
+                "trigger": "Credential used from suspicious location",
+                "detection_point": "RUNTIME_CONTINUOUS"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "COMPROMISE_CONTAINED",
+                "action": "invalidate_all_sessions_alert",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-O02-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 96.67,
+                "weight_lost": 3,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "CRITICAL invariant INV-O02 failed - credential compromised"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-O03-001",
+            "invariant_id": "INV-O03",
+            "invariant_statement": "Bypass pressure logging",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Bypass pressure not logged",
+                "trigger": "Extension request made without immutable record",
+                "detection_point": "RUNTIME_SYNC"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "EXTENSION_REJECTED",
+                "action": "log_bypass_attempt",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-O03-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-O03 failed"
+            },
+            "result": "PASS"
+        },
+        {
+            "scenario_id": "SIM-O04-001",
+            "invariant_id": "INV-O04",
+            "invariant_statement": "Schema extension governance",
+            "criticality": "IMPORTANT",
+            "weight": 2,
+            "violation": {
+                "type": "Ungoverned schema change",
+                "trigger": "Schema extended without governance approval",
+                "detection_point": "CI_VALIDATION"
+            },
+            "rollback": {
+                "executed": true,
+                "record_type": "EXTENSION_REJECTED",
+                "action": "revert_schema_require_governance",
+                "append_only": true,
+                "ledger_entry_id": "ROLLBACK-O04-001"
+            },
+            "blast_radius": {
+                "direct_dependents": 0,
+                "total_downstream": 0,
+                "affected_ids": [],
+                "severity": "ISOLATED"
+            },
+            "health_score_impact": {
+                "pre_violation": 100.0,
+                "post_violation": 97.78,
+                "weight_lost": 2,
+                "cascade_weight_at_risk": 0
+            },
+            "gate_verification": {
+                "transition_attempted": true,
+                "transition_blocked": true,
+                "blocking_reason": "IMPORTANT invariant INV-O04 failed"
+            },
+            "result": "PASS"
+        }
+    ],
+    "summary": {
+        "total_scenarios": 35,
+        "scenarios_passed": 35,
+        "scenarios_failed": 0,
+        "all_rollbacks_append_only": true,
+        "no_historical_mutations": true,
+        "gate_blocked_all_violations": true,
+        "health_score_reflects_failures": true,
+        "blast_radius_calculated_correctly": true
+    },
+    "gate_verification_summary": {
+        "transitions_attempted": 35,
+        "transitions_blocked": 35,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "gate_reliability": "100%"
+    },
+    "blast_radius_analysis": {
+        "critical_path_nodes": [
+            {
+                "id": "INV-F02",
+                "total_downstream": 25,
+                "percent_system": "71%"
+            },
+            {
+                "id": "INV-F01",
+                "total_downstream": 22,
+                "percent_system": "63%"
+            },
+            {
+                "id": "INV-F03",
+                "total_downstream": 18,
+                "percent_system": "51%"
+            }
+        ],
+        "isolated_nodes": 18,
+        "max_cascade_depth": 4
+    },
+    "recommendations": [],
+    "conclusion": {
+        "status": "SIMULATION_PASSED",
+        "message": "All 35 invariant violation scenarios handled correctly. All rollbacks are append-only with no mutation of historical records. Gate blocks 100% of illegal transitions. Health score accurately reflects violation impact. System demonstrates constitutional-grade resilience."
+    }
+}

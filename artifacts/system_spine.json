@@ -1,0 +1,273 @@
+{
+    "spine_id": "AUTHORITY-OS-SPINE-v1.0",
+    "generated": "2026-02-04T13:20:00Z",
+    "source_documents": [
+        "task.md",
+        "implementation_plan.md"
+    ],
+    "inputs": {
+        "A_decision_submission": {
+            "description": "Primary decision registration input",
+            "fields": [
+                "purpose",
+                "context",
+                "ai_involvement",
+                "risk_classification",
+                "timestamp",
+                "idempotency_key"
+            ],
+            "validation_rules": [
+                {
+                    "field": "purpose",
+                    "rule": "Must map to registered institutional mandate"
+                },
+                {
+                    "field": "context",
+                    "rule": "Must match predefined domain taxonomy"
+                },
+                {
+                    "field": "ai_involvement",
+                    "rule": "Must not be null (explicit declaration)"
+                },
+                {
+                    "field": "risk_classification",
+                    "rule": "Must match decision type heuristics"
+                },
+                {
+                    "field": "timestamp",
+                    "rule": "Drift ≤ configured tolerance from synced time"
+                },
+                {
+                    "field": "idempotency_key",
+                    "rule": "Must be unique or return existing decision"
+                }
+            ],
+            "rejection_behavior": "Create immutable rejection record with reason, timestamp, input hash"
+        },
+        "B_ai_attribution": {
+            "description": "AI model metadata attachment",
+            "fields": [
+                "model_id",
+                "version",
+                "training_category",
+                "deployment_environment"
+            ],
+            "validation_rules": [
+                {
+                    "field": "model_id",
+                    "rule": "Required, no anonymous models"
+                },
+                {
+                    "field": "version",
+                    "rule": "Required, must be registered"
+                },
+                {
+                    "field": "training_category",
+                    "rule": "Required"
+                },
+                {
+                    "field": "deployment_environment",
+                    "rule": "Required"
+                }
+            ],
+            "rejection_behavior": "Block legitimacy assessment"
+        },
+        "C_human_review": {
+            "description": "Human oversight action",
+            "fields": [
+                "reviewer_id",
+                "action",
+                "rationale",
+                "timestamp"
+            ],
+            "validation_rules": [
+                {
+                    "field": "reviewer_id",
+                    "rule": "Identity must be verified against credential authority"
+                },
+                {
+                    "field": "action",
+                    "rule": "Reviewer role must be authorized for decision risk level"
+                },
+                {
+                    "field": "rationale",
+                    "rule": "Required for MODIFY/REJECT actions"
+                },
+                {
+                    "field": "timestamp",
+                    "rule": "Action must be time-bounded"
+                }
+            ],
+            "rejection_behavior": "Log as invalid review attempt, do not apply"
+        },
+        "D_compliance_context": {
+            "description": "Regulatory framework mapping",
+            "fields": [
+                "framework_id",
+                "version",
+                "jurisdiction"
+            ],
+            "validation_rules": [
+                {
+                    "field": "framework_id",
+                    "rule": "Must be registered in framework registry"
+                },
+                {
+                    "field": "version",
+                    "rule": "Must be explicitly specified"
+                },
+                {
+                    "field": "jurisdiction",
+                    "rule": "Must be consistent with framework"
+                }
+            ],
+            "rejection_behavior": "Create immutable rejection record"
+        }
+    },
+    "guarantees": {
+        "G1_traceability": {
+            "statement": "Every decision is traceable end-to-end",
+            "test_criteria": [
+                "Decision ID resolves to complete record",
+                "All state transitions are logged",
+                "No orphan records exist"
+            ],
+            "enforcement": "Runtime + Periodic scan"
+        },
+        "G2_accountability": {
+            "statement": "Every decision has accountable human entity",
+            "test_criteria": [
+                "At least one accountable entity per decision",
+                "Human reviewer required for MEDIUM+ risk",
+                "No unsigned legitimacy grants"
+            ],
+            "enforcement": "Runtime sync"
+        },
+        "G3_audit_readiness": {
+            "statement": "Decisions are audit-ready at all times",
+            "test_criteria": [
+                "Audit view generated without additional data",
+                "Compliance mapping reproducible from core records"
+            ],
+            "enforcement": "Runtime on-demand"
+        },
+        "G4_model_agnosticism": {
+            "statement": "System does not depend on AI model behavior",
+            "test_criteria": [
+                "No inference logic in codebase",
+                "Only metadata consumed, not outputs",
+                "Model references are replaceable"
+            ],
+            "enforcement": "Compile-time + Code review"
+        },
+        "G5_temporal_integrity": {
+            "statement": "Past decisions remain valid under original rules",
+            "test_criteria": [
+                "Historical replay yields identical outcomes",
+                "Framework versions preserved with decisions"
+            ],
+            "enforcement": "Runtime on-demand"
+        }
+    },
+    "forbidden_states": {
+        "A_unattributed_decision": {
+            "description": "Decision without accountable entity",
+            "detection_method": "Periodic scan + Hard failure on legitimacy grant",
+            "response": "Quarantine decision, require attribution"
+        },
+        "B_silent_ai_influence": {
+            "description": "AI usage not declared when present",
+            "detection_method": "Random audit cross-checks, inconsistency detection",
+            "response": "Flag for review, require AI declaration"
+        },
+        "C_illegitimate_approval": {
+            "description": "Approval by unauthorized reviewer",
+            "detection_method": "Role-risk matrix enforcement + Post-hoc audits",
+            "response": "Revoke approval, require re-review"
+        },
+        "D_retroactive_modification": {
+            "description": "Historical records altered",
+            "detection_method": "Continuous hash chain verification",
+            "response": "Restore from backup, reject post-corruption entries"
+        },
+        "E_compliance_drift": {
+            "description": "Wrong framework version applied",
+            "detection_method": "Version mismatch alerts + Replay verification",
+            "response": "Re-evaluate with correct version"
+        }
+    },
+    "evolution_principles": {
+        "I1": {
+            "statement": "Legitimacy requires registration",
+            "preservation": "All legitimacy derives from registered Decision ID",
+            "test": "Cannot create decision without Decision ID"
+        },
+        "I2": {
+            "statement": "Accountability cannot be abstracted away",
+            "preservation": "Identity binding enforced at schema level",
+            "test": "Cannot remove EntityId from schema"
+        },
+        "I3": {
+            "statement": "Auditability is non-optional",
+            "preservation": "Audit views derive from core records only",
+            "test": "No external dependencies for audit"
+        },
+        "I4": {
+            "statement": "Model neutrality",
+            "preservation": "System never consumes model outputs",
+            "test": "No inference logic in codebase"
+        },
+        "I5": {
+            "statement": "Backward validity",
+            "preservation": "Versioning applies only forward",
+            "test": "Historical replay identical outcomes"
+        }
+    },
+    "conflict_resolutions": {
+        "speed_vs_review": {
+            "tension": "Fast processing vs thorough review",
+            "resolution": "Risk-tiered review paths",
+            "implementation": "LOW: auto within bounds, MEDIUM: 1 reviewer, HIGH: 2+, CRITICAL: full review"
+        },
+        "automation_vs_responsibility": {
+            "tension": "Automation efficiency vs human accountability",
+            "resolution": "Declared automation bounds",
+            "implementation": "All automation requires declared bounds and logged declaring entity"
+        },
+        "availability_vs_security": {
+            "tension": "System availability vs identity verification",
+            "resolution": "Graceful degradation with cached credentials",
+            "implementation": "Time-limited fallback mode with alerts"
+        }
+    },
+    "verification_windows": {
+        "regulatory_frameworks": {
+            "min_months": 12,
+            "max_months": 36
+        },
+        "identity_standards": {
+            "min_months": 24,
+            "max_months": 60
+        },
+        "risk_classification_heuristics": {
+            "min_months": 6,
+            "max_months": 12
+        },
+        "institutional_mandates": {
+            "min_months": 12,
+            "max_months": 24
+        },
+        "domain_taxonomies": {
+            "min_months": 12,
+            "max_months": 24
+        }
+    },
+    "completeness_check": {
+        "all_inputs_validated": true,
+        "all_guarantees_testable": true,
+        "all_forbidden_states_detectable": true,
+        "all_evolution_principles_preserved": true,
+        "all_conflicts_resolved": true,
+        "all_verification_windows_defined": true
+    }
+}
